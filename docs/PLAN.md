@@ -15,14 +15,14 @@ Working rules:
 | 1a Worker config | `38a619f` | done |
 | 1b Schema + request validation | `e51ddc8` | done |
 | 1c CORS, rate limit, size limits | `a6d08fa` | done |
-| 1d Gemini call, retry, fallback model | | done |
-| 2 Web schema copy + Vitest | | |
-| 3 PDF text extraction | | |
-| 4a API client | | |
-| 4b Upload screen + UI states | | |
-| 4c Results view + JSON download | | |
-| **Checkpoint 14:30**: full flow working on GitHub Pages | | |
-| 5 End-to-end check against EXPECTED.md, README | | |
+| 1d Gemini call, retry, fallback model | `8f1f08c`, `b184eea` | done |
+| 2 Web schema copy + Vitest | `3378094` | done |
+| 3 PDF text extraction | `c3ba67b` | done |
+| 4a API client | `9e75123` | done |
+| 4b Upload screen + UI states | `fa3754d`, `c2c6d14` | done |
+| 4c Results view + JSON download | `1133e57` | done |
+| **Checkpoint 14:30**: full flow working on GitHub Pages | - | done at 13:14 |
+| 5 End-to-end check against EXPECTED.md, README | `7fbc09d`, `439a3b1`, `d8b027e`, README commit | done |
 
 ## Decisions
 
