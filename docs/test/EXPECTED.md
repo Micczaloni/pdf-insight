@@ -1,4 +1,4 @@
-# Expected result for Test_PDF_Insight_umowa_14-2026.pdf (ground truth, checked by hand)
+# Expected result for Test_PDF_Insight_umowa_14-2026.pdf (ground truth, checked against the PDF)
 
 Use this to judge AI output quality. Not a test fixture for exact equality - the model may phrase things differently, but facts must match.
 
