@@ -14,8 +14,8 @@ Working rules:
 |---|---|---|
 | 1a Worker config | `38a619f` | done |
 | 1b Schema + request validation | `e51ddc8` | done |
-| 1c CORS, rate limit, size limits | | next |
-| 1d Gemini call, retry, fallback model | | |
+| 1c CORS, rate limit, size limits | `a6d08fa` | done |
+| 1d Gemini call, retry, fallback model | | done |
 | 2 Web schema copy + Vitest | | |
 | 3 PDF text extraction | | |
 | 4a API client | | |
@@ -83,7 +83,7 @@ The Worker never returns raw upstream errors or the prompt.
 - 30 tests in `worker/test/schema.spec.ts` and `worker/test/request.spec.ts`.
 - Note: the brief's own example has only 1 keyPoint. The test fixture pads it to 3.
 
-### 1c. `feat(worker): add CORS allowlist, rate limit and size limits`
+### 1c. `feat(worker): add CORS allowlist, rate limit and size limits` (done, `a6d08fa`)
 - Files: `worker/src/index.ts`, `worker/src/http.ts`. The latter holds the CORS headers and `jsonError(status, plMessage)`.
 - Order of checks:
   1. **Origin**:

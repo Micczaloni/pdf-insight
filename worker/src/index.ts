@@ -1,6 +1,8 @@
 // PDF Insight API: POST /analyze. Checks run in a fixed order:
 // origin -> method/path -> rate limit -> size -> body validation.
-import { allowedOrigin, jsonError, preflightResponse, readBodyCapped } from './http';
+import { analyzeDocument } from './analyze';
+import { createGeminiCaller } from './gemini';
+import { allowedOrigin, jsonError, jsonResponse, preflightResponse, readBodyCapped } from './http';
 import { parseAnalyzeRequest } from './request';
 
 /** 1.5 MB: room for MAX_TEXT_CHARS of multi-byte, JSON-escaped text plus metadata. */
@@ -67,7 +69,19 @@ export default {
 			return jsonError(parsed.status, parsed.error, origin);
 		}
 
-		// Analysis is added in step 1d.
-		return jsonError(501, 'Analiza nie jest jeszcze dostępna.', origin);
+		// 6. Analysis.
+		if (!env.GEMINI_API_KEY) {
+			console.warn('GEMINI_API_KEY is not set');
+			return jsonError(500, 'Usługa jest chwilowo niedostępna.', origin);
+		}
+		const analysis = await analyzeDocument(parsed.data, {
+			callModel: createGeminiCaller(env.GEMINI_API_KEY),
+			primaryModel: env.GEMINI_MODEL,
+			fallbackModel: env.GEMINI_FALLBACK_MODEL ?? '',
+		});
+		if (!analysis.ok) {
+			return jsonError(analysis.status, analysis.error, origin);
+		}
+		return jsonResponse(200, { result: analysis.result }, origin);
 	},
 } satisfies ExportedHandler<Env>;
