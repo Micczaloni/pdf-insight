@@ -7,6 +7,9 @@
 	"name": "pdf-insight-api",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-08",
+	// Public *.workers.dev URL is the API endpoint; per-version preview URLs are not needed.
+	"workers_dev": true,
+	"preview_urls": false,
 	"observability": {
 		"enabled": true
 	},
