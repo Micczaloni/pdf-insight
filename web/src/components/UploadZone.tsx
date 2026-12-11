@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type DragEvent } from "react";
+import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 
 type Props = {
   onFile: (file: File) => void;
@@ -8,6 +8,19 @@ export function UploadZone({ onFile }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const noticeId = useId();
+
+  // A file dropped outside the drop zone would make the browser open it and
+  // lose the app state. Cancel the default for the whole window.
+  useEffect(() => {
+    const preventDefault = (event: globalThis.DragEvent) =>
+      event.preventDefault();
+    window.addEventListener("dragover", preventDefault);
+    window.addEventListener("drop", preventDefault);
+    return () => {
+      window.removeEventListener("dragover", preventDefault);
+      window.removeEventListener("drop", preventDefault);
+    };
+  }, []);
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
