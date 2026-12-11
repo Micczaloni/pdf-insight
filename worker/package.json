@@ -10,13 +10,17 @@
 		"typecheck": "tsc --noEmit && tsc --noEmit -p test/tsconfig.json",
 		"cf-typegen": "wrangler types --strict-vars=false",
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"lint": "eslint ."
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-plugin": "^1.4.3",
+		"@eslint/js": "^10.0.1",
 		"@types/node": "^26.6.12",
+		"eslint": "^10.16.0",
 		"prettier": "^3.10.2",
 		"typescript": "^5.5.2",
+		"typescript-eslint": "^8.75.0",
 		"vitest": "~5.0.3",
 		"wrangler": "^4.173.1"
 	},
