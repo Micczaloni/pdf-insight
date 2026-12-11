@@ -1,0 +1,15 @@
+# sekrety
+.env
+.env.*
+!.env.example
+.dev.vars*
+!.dev.vars.example
+
+# zaleznosci i buildy
+node_modules/
+dist/
+.wrangler/
+
+# lokalne preferencje Claude Code
+CLAUDE.local.md
+.claude/settings.local.json
