@@ -44,7 +44,7 @@ Struktura repo:
 - **Dodane pole `document.pagesWithoutText`** - eksportowany JSON uczciwie informuje, które strony (skany) nie zostały przeanalizowane. Brief pozwala dodawać pola.
 - **Liczba zdań podsumowania pilnowana promptem, nie Zodem** - liczenie zdań po polsku myli się na skrótach ("sp. z o.o.", "r.") i powodowałoby fałszywe ponowne próby.
 - **Niespójność w briefie:** przykład w sekcji 04 ma 1 `keyPoint`, a reguła mówi 3-7. Zostawiłem regułę.
-- **Cięcie zakresu pod deadline:** bez Playwrighta, bez joba CI dla Workera, wykrywanie kolumn odłożone. Lepiej mniej, ale działające.
+- **Cięcie zakresu pod deadline:** bez Playwrighta i bez historii analiz (F-09), wykrywanie kolumn odłożone. Lepiej mniej, ale działające.
 - **Schemat Zod skopiowany bajt w bajt** do frontu i Workera + test, który pada, gdy kopie się rozjadą.
 
 ## Bezpieczeństwo
@@ -94,13 +94,13 @@ npm run dev             # http://localhost:5173/pdf-insight/
 npm run build && npm run preview   # build produkcyjny pod base /pdf-insight/
 ```
 
-Na produkcji `VITE_API_URL` to zmienna repozytorium GitHub (`vars.VITE_API_URL`), wstrzykiwana w workflow `.github/workflows/deploy.yml`. Workflow przy każdym pushu na `main` uruchamia lint → typecheck → testy → build → deploy na GitHub Pages.
+Na produkcji `VITE_API_URL` to zmienna repozytorium GitHub (`vars.VITE_API_URL`), wstrzykiwana w workflow `.github/workflows/deploy.yml`. Workflow przy każdym pushu na `main` uruchamia dwa joby: `build` (front: lint → format:check → typecheck → testy → build) i `worker` (lint → format:check → typecheck → testy, bez sekretów i bez deployu). Deploy na GitHub Pages startuje tylko, gdy oba przejdą.
 
 ## Testy
 
 ```bash
-cd web && npm run lint && npm run typecheck && npm test
-cd worker && npm run typecheck && npm test
+cd web && npm run lint && npm run format:check && npm run typecheck && npm test
+cd worker && npm run lint && npm run format:check && npm run typecheck && npm test
 ```
 
 Stan na ostatnie uruchomienie: **141 testów, wszystkie przechodzą** (web: 69 w 8 plikach, worker: 72 w 5 plikach).
@@ -131,6 +131,7 @@ Testy Workera używają podstawionego modelu i nie wysyłają żądań do Gemini
 - **Darmowe limity Gemini:** limity żądań na minutę i dzień są niskie i wspólne dla wszystkich użytkowników demo. Przy dużym ruchu pojawi się błąd 429 z polskim komunikatem.
 - **Krótkie dokumenty:** schemat wymaga 3-7 `keyPoints`, a prompt 3-5 zdań podsumowania, więc przy bardzo krótkim dokumencie model może powtarzać lub rozdrabniać informacje, żeby spełnić te reguły.
 - **Długie dokumenty:** tekst powyżej 200 000 znaków jest odrzucany (413) - nie ma dzielenia na części.
+- **F-09 historia analiz nie jest zaimplementowana (SHOULD):** wynik znika po odświeżeniu strony; żeby go zachować, trzeba pobrać JSON.
 
 ## Praca z AI
 
