@@ -1,6 +1,7 @@
 // Analysis orchestration: primary model, one fallback on 503/429, one retry on invalid output,
 // all within a fixed time budget. Errors returned here are Polish and safe to show to the user.
 import type { ModelCaller, ModelFailure } from './gemini';
+import { dedupeOrganizations } from './postprocess';
 import { buildRetryNote, buildUserPrompt, SYSTEM_INSTRUCTION } from './prompt';
 import type { AnalyzeRequest } from './request';
 import { AnalysisSchema, ModelOutputSchema, type Analysis } from './schema';
@@ -40,7 +41,7 @@ function failureResult(failure: ModelFailure): AnalyzeResult {
 
 type ParsedOutput = { ok: true; data: Analysis } | { ok: false; issues: string[] };
 
-/** Parses the model text and merges in the client metadata. fileName, pages, pagesWithoutText never come from the model. */
+/** Parses the model text, cleans it up deterministically and merges in the client metadata. fileName, pages, pagesWithoutText never come from the model. */
 function parseModelText(text: string, request: AnalyzeRequest): ParsedOutput {
 	let json: unknown;
 	try {
@@ -57,6 +58,10 @@ function parseModelText(text: string, request: AnalyzeRequest): ParsedOutput {
 	}
 	const analysis = AnalysisSchema.safeParse({
 		...output.data,
+		entities: {
+			...output.data.entities,
+			organizations: dedupeOrganizations(output.data.entities.organizations),
+		},
 		document: {
 			...output.data.document,
 			fileName: request.fileName,

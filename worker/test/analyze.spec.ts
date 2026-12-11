@@ -156,4 +156,14 @@ describe('analyzeDocument', () => {
 		expect(result.result.document.pages).toBe(12);
 		expect(result.result.document.pagesWithoutText).toEqual([11]);
 	});
+
+	it('drops an organization that is a prefix of another one', async () => {
+		const output = validOutput();
+		output.entities = { organizations: ['Nordwave Logistics', 'Nordwave Logistics sp. z o.o.'], people: [] };
+		const model = fakeModel(ok(output));
+		const result = await analyzeDocument(request, deps(model.callModel));
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.result.entities.organizations).toEqual(['Nordwave Logistics sp. z o.o.']);
+	});
 });
