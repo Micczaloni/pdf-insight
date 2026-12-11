@@ -52,9 +52,7 @@ export default {
 		}
 		const body = await readBodyCapped(request, MAX_BODY_BYTES);
 		if (!body.ok) {
-			return body.reason === 'too_large'
-				? jsonError(413, tooLarge, origin)
-				: jsonError(400, 'Nie udało się odczytać żądania.', origin);
+			return body.reason === 'too_large' ? jsonError(413, tooLarge, origin) : jsonError(400, 'Nie udało się odczytać żądania.', origin);
 		}
 
 		// 5. JSON parse and request validation.

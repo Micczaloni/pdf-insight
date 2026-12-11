@@ -26,12 +26,7 @@ const BASE_HEADERS: Record<string, string> = {
 	'X-Content-Type-Options': 'nosniff',
 };
 
-export function jsonResponse(
-	status: number,
-	body: unknown,
-	origin: string | null,
-	extraHeaders: Record<string, string> = {},
-): Response {
+export function jsonResponse(status: number, body: unknown, origin: string | null, extraHeaders: Record<string, string> = {}): Response {
 	return new Response(JSON.stringify(body), {
 		status,
 		headers: {
@@ -44,12 +39,7 @@ export function jsonResponse(
 }
 
 /** Error response with a Polish, user-facing message. CORS headers only for allowed origins. */
-export function jsonError(
-	status: number,
-	plMessage: string,
-	origin: string | null,
-	extraHeaders: Record<string, string> = {},
-): Response {
+export function jsonError(status: number, plMessage: string, origin: string | null, extraHeaders: Record<string, string> = {}): Response {
 	return jsonResponse(status, { error: plMessage }, origin, extraHeaders);
 }
 

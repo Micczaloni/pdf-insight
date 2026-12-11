@@ -18,9 +18,7 @@ const AnalyzeRequestSchema = z
 
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
 
-export type ParseRequestResult =
-	| { ok: true; data: AnalyzeRequest }
-	| { ok: false; status: 400 | 413; error: string };
+export type ParseRequestResult = { ok: true; data: AnalyzeRequest } | { ok: false; status: 400 | 413; error: string };
 
 /** Validates the parsed JSON body. Text over maxTextChars is 413 (too large), every other problem is 400. */
 export function parseAnalyzeRequest(body: unknown, maxTextChars: number): ParseRequestResult {

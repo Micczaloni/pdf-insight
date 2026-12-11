@@ -1,0 +1,3 @@
+# Generated files: npm and `wrangler types` rewrite them.
+package-lock.json
+worker-configuration.d.ts

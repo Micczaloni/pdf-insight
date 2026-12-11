@@ -48,7 +48,10 @@ describe('AnalysisSchema', () => {
 		['non-existent date', (d: ReturnType<typeof validAnalysis>) => (d.dates[0].date = '2026-02-30')],
 		['currency symbol instead of ISO code', (d: ReturnType<typeof validAnalysis>) => (d.amounts[0].currency = 'zł')],
 		['lowercase currency', (d: ReturnType<typeof validAnalysis>) => (d.amounts[0].currency = 'pln')],
-		['amount as Polish-formatted string', (d: ReturnType<typeof validAnalysis>) => ((d.amounts[0] as { value: unknown }).value = '184 500,00')],
+		[
+			'amount as Polish-formatted string',
+			(d: ReturnType<typeof validAnalysis>) => ((d.amounts[0] as { value: unknown }).value = '184 500,00'),
+		],
 		['3-letter language code', (d: ReturnType<typeof validAnalysis>) => (d.document.language = 'pol')],
 		['unknown document type', (d: ReturnType<typeof validAnalysis>) => (d.document.type = 'list')],
 		['2 keyPoints', (d: ReturnType<typeof validAnalysis>) => (d.keyPoints = ['a', 'b'])],

@@ -3,21 +3,15 @@ import { dedupeOrganizations } from '../src/postprocess';
 
 describe('dedupeOrganizations', () => {
 	it('drops a short name that is a prefix of the full legal name', () => {
-		expect(dedupeOrganizations(['Nordwave Logistics', 'Nordwave Logistics sp. z o.o.'])).toEqual([
-			'Nordwave Logistics sp. z o.o.',
-		]);
+		expect(dedupeOrganizations(['Nordwave Logistics', 'Nordwave Logistics sp. z o.o.'])).toEqual(['Nordwave Logistics sp. z o.o.']);
 	});
 
 	it('matches case-insensitively and in any order', () => {
-		expect(dedupeOrganizations(['NORDWAVE LOGISTICS SP. Z O.O.', 'nordwave logistics'])).toEqual([
-			'NORDWAVE LOGISTICS SP. Z O.O.',
-		]);
+		expect(dedupeOrganizations(['NORDWAVE LOGISTICS SP. Z O.O.', 'nordwave logistics'])).toEqual(['NORDWAVE LOGISTICS SP. Z O.O.']);
 	});
 
 	it('ignores extra whitespace when comparing', () => {
-		expect(dedupeOrganizations(['  Nordwave  Logistics ', 'Nordwave Logistics sp. z o.o.'])).toEqual([
-			'Nordwave Logistics sp. z o.o.',
-		]);
+		expect(dedupeOrganizations(['  Nordwave  Logistics ', 'Nordwave Logistics sp. z o.o.'])).toEqual(['Nordwave Logistics sp. z o.o.']);
 	});
 
 	it('keeps the first of exact case-insensitive duplicates', () => {

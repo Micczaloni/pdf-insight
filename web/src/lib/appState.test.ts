@@ -48,9 +48,9 @@ describe("appReducer", () => {
   });
 
   it("ignores a late result or error after reset", () => {
-    expect(appReducer(initialState, { type: "analysisSucceeded", result })).toBe(
-      initialState,
-    );
+    expect(
+      appReducer(initialState, { type: "analysisSucceeded", result }),
+    ).toBe(initialState);
     expect(appReducer(initialState, { type: "failed", message: "x" })).toBe(
       initialState,
     );
