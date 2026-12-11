@@ -34,6 +34,11 @@ Efekt: model główny + zapasowy zamiast jednego modelu wybranego z pamięci.
 
 Efekt: błąd faktyczny naprawiony, organizacje bez duplikatów, daty scalone.
 
+### 5. Końcowe review świeżą sesją
+> Fresh review. Read docs/BRIEF.md and check the whole repo against it: every MUST (F-01..F-07), every item in section 05 (code, git/CI, security, UX/tests, README) and section 06 (deliverables, disqualification). For each: OK / missing / broken, with file and line. Also check git history for anything key-like. Skip style. Don't change anything, just report.
+
+Efekt: recenzent, który nie widział procesu powstawania kodu, potwierdził brak sekretów w historii i w zbudowanym JS oraz działanie wszystkich MUST, ale znalazł 4 braki (#15-18 w tabeli niżej).
+
 ## Gdzie AI się pomyliło i jak to poprawiłem
 
 | # | Błąd | Jak wykryłem | Poprawka |
@@ -51,7 +56,11 @@ Efekt: błąd faktyczny naprawiony, organizacje bez duplikatów, daty scalone.
 | 11 | Organizacje zdublowane ("Nordwave Logistics" i "Nordwave Logistics sp. z o.o."). | Porównanie z EXPECTED.md. | Reguła w prompcie + deterministyczne usuwanie nazw będących prefiksem innej (z granicą słowa, żeby nie scalić różnych firm), 7 testów (`7fbc09d`). |
 | 12 | 56 kwot, w tym kapitał zakładowy i cały cennik; zdublowane daty. | Porównanie z EXPECTED.md. | Reguły w prompcie: kapitał zakładowy usunięty, daty bez duplikatów. Cennik nadal trafia na listę - znane ograniczenie modelu Lite. |
 | 13 | Literówki modelu w wyniku: "31 **marsz** 2028" zamiast "31 marca 2028", "obowiązwania" zamiast "obowiązywania". | Przegląd wyniku z produkcji. | Nie naprawione w kodzie - to tekst generowany przez model. Kompromis: `flash-lite` daje wynik w ok. 10 s, kosztem jakości językowej. Model można zmienić jedną zmienną `GEMINI_MODEL`. |
-| 14 | AI wstawiło do testów dosłowne twarde spacje w wyrażeniu regularnym. | Lint. | Zamienione na `  `. |
+| 14 | AI wstawiło do testów dosłowne twarde spacje w wyrażeniu regularnym. | Lint. | Zamienione na sekwencje `\u00a0` i `\u202f`. |
+| 15 | Prettier był skonfigurowany, ale kod go nie przechodził (8 plików), a CI go nie uruchamiało. | Końcowe review świeżą sesją. | Formatowanie obu pakietów, skrypty `format:check` w CI (`37da9d8`). |
+| 16 | Worker nie miał ESLint ani testów w CI - reguły "bez any / console.log" działały tylko we froncie. | Końcowe review. | ESLint z typescript-eslint dla Workera (`432e9b8`), osobny job CI: lint, format, typecheck, testy (`10bfa2f`). |
+| 17 | Upuszczenie PDF-a poza strefą uploadu otwierało plik w przeglądarce i wyrzucało z aplikacji. | Końcowe review. | `preventDefault` na `dragover`/`drop` okna (`4180b23`). |
+| 18 | README linkowało do zrzutu ekranu, którego nie było w repo. | Końcowe review. | Dodany `docs/screenshot.png`. |
 
 ## Decyzje, które podjąłem sam
 - **Ekstrakcja tekstu w przeglądarce** (pdf.js), do API trafia tylko tekst - mniejszy request, PDF nie opuszcza przeglądarki.
@@ -61,7 +70,7 @@ Efekt: błąd faktyczny naprawiony, organizacje bez duplikatów, daty scalone.
 - **Dodane pole `document.pagesWithoutText`** - eksportowany JSON uczciwie informuje, które strony (skany) nie zostały przeanalizowane. Brief pozwala dodawać pola.
 - **Liczba zdań podsumowania pilnowana promptem, nie Zodem** - liczenie zdań po polsku myli się na skrótach ("sp. z o.o.", "r.") i powodowałoby fałszywe ponowne próby.
 - **Niespójność w briefie:** przykład w sekcji 04 ma 1 `keyPoint`, a reguła mówi 3-7. Zostawiłem regułę.
-- **Cięcie zakresu pod deadline:** bez Playwrighta, bez joba CI dla Workera, wykrywanie kolumn odłożone. Lepiej mniej, ale działające.
+- **Cięcie zakresu pod deadline:** bez Playwrighta, bez historii analiz (F-09), wykrywanie kolumn odłożone. Lepiej mniej, ale działające.
 - **Schemat Zod skopiowany bajt w bajt** do frontu i Workera + test, który pada, gdy kopie się rozjadą.
 
 ## Weryfikacja końcowa (produkcja)
