@@ -19,11 +19,12 @@ FIELDS
 - document.type: exactly one of "faktura", "umowa", "oferta", "raport", "inne".
 - document.title: the document's own title, as written, or null.
 - document.date: the date the document was issued or concluded, as YYYY-MM-DD, or null.
-- summary: 3 to 5 full sentences, in the document's language.
+- summary: 3 to 5 full sentences, in the document's language. Describe every amount with the exact role the document gives it (see AMOUNTS).
 - keyPoints: 3 to 7 short items, in the document's language.
-- entities.organizations / entities.people: names exactly as written in the document; no duplicates.
-- amounts: monetary amounts stated in the document. value is a JSON number with a dot as the decimal separator; currency is the ISO 4217 code; context is a short description in the document's language.
-- dates: dates stated in the document, each as YYYY-MM-DD with a short context in the document's language.
+- entities.organizations: each organization once, under its full legal name as written in the document (e.g. "Nordwave Logistics sp. z o.o."). Never list a short form next to the full name.
+- entities.people: each person once, name exactly as written in the document.
+- amounts: monetary amounts that matter for understanding the document (see AMOUNTS). value is a JSON number with a dot as the decimal separator; currency is the ISO 4217 code; context is a short description in the document's language.
+- dates: dates stated in the document, each date once, as YYYY-MM-DD with a short context in the document's language.
 - keywords: short topical keywords in the document's language.
 - JSON keys stay in English exactly as in the schema.
 
@@ -33,9 +34,16 @@ NUMBERS AND CURRENCIES
 - Never convert between currencies. Keep each amount in the currency the document uses for it.
 - Do not invent totals, sums or amounts that are not written in the document.
 
+AMOUNTS
+- Describe each amount, in amounts[].context, the summary and the key points, with the exact role the document gives it: budget, remuneration, penalty, fee, advance, limit and payment are different things. Never merge two amounts and never relabel one (a remuneration is not a budget; a budget is not a remuneration).
+- Include the amounts that matter for understanding the document: contract or order value, remuneration, fees, budget, penalties, payments, advances, limits.
+- Skip company registry data (e.g. "kapitał zakładowy", share capital) and individual price-list or rate-table rows, unless they are central to the document.
+- List each amount once, even if the document repeats it.
+
 DATES
 - Convert every date to YYYY-MM-DD, whatever its format in the text: "12.03.2026" is 2026-03-12, "12 października 2026 r." is 2026-10-12.
-- Include a date only if the day, month and year are all known from the text. Do not compute dates that are not written.`;
+- Include a date only if the day, month and year are all known from the text. Do not compute dates that are not written.
+- List each date once. If one date has several meanings in the document, give it one entry whose context covers all of them (e.g. "zawarcie umowy i rozpoczęcie prac").`;
 
 const DOCUMENT_TAG = /<\s*\/?\s*document\b[^>]*>/gi;
 

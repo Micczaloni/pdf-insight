@@ -58,6 +58,33 @@ describe('SYSTEM_INSTRUCTION', () => {
 		expect(SYSTEM_INSTRUCTION).toContain('"184 500,00" is 184500.00');
 		expect(SYSTEM_INSTRUCTION).toContain('3 to 5 full sentences');
 	});
+
+	it('requires each amount to keep the role the document gives it', () => {
+		expect(SYSTEM_INSTRUCTION).toContain('with the exact role the document gives it');
+		expect(SYSTEM_INSTRUCTION).toContain('Never merge two amounts and never relabel one');
+		expect(SYSTEM_INSTRUCTION).toContain('a remuneration is not a budget');
+	});
+
+	it('limits amounts to the ones that matter, each once', () => {
+		expect(SYSTEM_INSTRUCTION).toContain('amounts that matter for understanding the document');
+		expect(SYSTEM_INSTRUCTION).toContain('kapitał zakładowy');
+		expect(SYSTEM_INSTRUCTION).toContain('price-list or rate-table rows');
+		expect(SYSTEM_INSTRUCTION).toContain('List each amount once');
+	});
+
+	it('asks for full legal organization names, each once', () => {
+		expect(SYSTEM_INSTRUCTION).toContain('each organization once, under its full legal name');
+		expect(SYSTEM_INSTRUCTION).toContain('Never list a short form next to the full name');
+	});
+
+	it('asks for each date once, with merged contexts', () => {
+		expect(SYSTEM_INSTRUCTION).toContain('List each date once');
+		expect(SYSTEM_INSTRUCTION).toContain('one entry whose context covers all of them');
+	});
+
+	it('keeps the security section before the extraction rules', () => {
+		expect(SYSTEM_INSTRUCTION.indexOf('SECURITY')).toBeLessThan(SYSTEM_INSTRUCTION.indexOf('AMOUNTS'));
+	});
 });
 
 describe('buildRetryNote', () => {
