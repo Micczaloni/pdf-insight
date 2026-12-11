@@ -5,6 +5,7 @@ import {
   type AnalyzeRequest,
 } from "./api/analyze.ts";
 import { ErrorView } from "./components/ErrorView.tsx";
+import { ResultView } from "./components/ResultView.tsx";
 import { StatusView } from "./components/StatusView.tsx";
 import { UploadZone } from "./components/UploadZone.tsx";
 import { appReducer, initialState } from "./lib/appState.ts";
@@ -109,16 +110,7 @@ function App() {
         )}
 
         {state.status === "success" && (
-          // Placeholder until the full results view (step 4c).
-          <section className="result">
-            <h2>{state.result.document.title ?? state.request.fileName}</h2>
-            <p>{state.result.summary}</p>
-            <div className="actions">
-              <button type="button" className="button" onClick={reset}>
-                Analizuj inny plik
-              </button>
-            </div>
-          </section>
+          <ResultView result={state.result} onReset={reset} />
         )}
       </main>
     </div>
