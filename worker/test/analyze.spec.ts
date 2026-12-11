@@ -11,7 +11,7 @@ const request: AnalyzeRequest = {
 	fileName: 'umowa.pdf',
 	pages: 12,
 	pagesWithoutText: [11],
-	text: 'Umowa ramowa nr 14/2026. Wynagrodzenie 184 500,00 zł netto.',
+	text: 'Umowa ramowa nr 14/2026 zawarta 12.03.2026. Wynagrodzenie 184 500,00 zł netto.',
 };
 
 function validOutput(): Record<string, unknown> {
@@ -59,6 +59,29 @@ describe('analyzeDocument', () => {
 		expect(model.calls).toHaveLength(1);
 		expect(model.calls[0].model).toBe(PRIMARY);
 		expect(model.calls[0].thinking).toBe('default');
+	});
+
+	it('drops dates that are not written in the text with a day', async () => {
+		const output = validOutput();
+		output.document = { language: 'pl', type: 'umowa', title: 'Umowa', date: '2025-09-01' };
+		output.dates = [
+			{ date: '2026-03-12', context: 'zawarcie umowy' },
+			{ date: '2025-09-01', context: 'dostępność: wrzesień 2025' },
+		];
+		const model = fakeModel(ok(output));
+		const result = await analyzeDocument({ ...request, text: `${request.text} Dostępność: wrzesień 2025.` }, deps(model.callModel));
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.result.dates).toEqual([{ date: '2026-03-12', context: 'zawarcie umowy' }]);
+		expect(result.result.document.date).toBeNull();
+		expect(model.calls).toHaveLength(1);
+	});
+
+	it('keeps document.date when it is written in the text', async () => {
+		const model = fakeModel(ok(validOutput()));
+		const result = await analyzeDocument(request, deps(model.callModel));
+		expect(result.ok && result.result.document.date).toBe('2026-03-12');
+		expect(result.ok && result.result.dates).toHaveLength(1);
 	});
 
 	it('retries once after invalid output and then succeeds', async () => {

@@ -1,5 +1,6 @@
 // Analysis orchestration: primary model, one fallback on 503/429, one retry on invalid output,
 // all within a fixed time budget. Errors returned here are Polish and safe to show to the user.
+import { extractTextDates } from './dates';
 import type { ModelCaller, ModelFailure } from './gemini';
 import { dedupeOrganizations } from './postprocess';
 import { buildRetryNote, buildUserPrompt, SYSTEM_INSTRUCTION } from './prompt';
@@ -41,8 +42,11 @@ function failureResult(failure: ModelFailure): AnalyzeResult {
 
 type ParsedOutput = { ok: true; data: Analysis } | { ok: false; issues: string[] };
 
-/** Parses the model text, cleans it up deterministically and merges in the client metadata. fileName, pages, pagesWithoutText never come from the model. */
-function parseModelText(text: string, request: AnalyzeRequest): ParsedOutput {
+/**
+ * Parses the model text, cleans it up deterministically and merges in the client metadata. fileName, pages, pagesWithoutText never come from the model.
+ * Dates the document does not contain with an explicit day (textDates) are dropped: the model must not guess a day.
+ */
+function parseModelText(text: string, request: AnalyzeRequest, textDates: ReadonlySet<string>): ParsedOutput {
 	let json: unknown;
 	try {
 		json = JSON.parse(text);
@@ -62,8 +66,10 @@ function parseModelText(text: string, request: AnalyzeRequest): ParsedOutput {
 			...output.data.entities,
 			organizations: dedupeOrganizations(output.data.entities.organizations),
 		},
+		dates: output.data.dates.filter((entry) => textDates.has(entry.date)),
 		document: {
 			...output.data.document,
+			date: output.data.document.date !== null && textDates.has(output.data.document.date) ? output.data.document.date : null,
 			fileName: request.fileName,
 			pages: request.pages,
 			pagesWithoutText: request.pagesWithoutText,
@@ -76,6 +82,7 @@ export async function analyzeDocument(request: AnalyzeRequest, deps: AnalyzeDeps
 	const now = deps.now ?? Date.now;
 	const deadline = now() + (deps.budgetMs ?? DEFAULT_BUDGET_MS);
 	const userPrompt = buildUserPrompt(request);
+	const textDates = extractTextDates(request.text);
 
 	let model = deps.primaryModel;
 	let onFallback = false;
@@ -109,7 +116,7 @@ export async function analyzeDocument(request: AnalyzeRequest, deps: AnalyzeDeps
 			return failureResult(response.failure);
 		}
 
-		const parsed = parseModelText(response.text, request);
+		const parsed = parseModelText(response.text, request, textDates);
 		if (parsed.ok) {
 			return { ok: true, result: parsed.data };
 		}

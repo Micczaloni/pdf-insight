@@ -40,6 +40,7 @@ Prompty pisałem po angielsku. Poniżej skrócone wersje.
 - Testy przechodziły, ale typecheck nie obejmował folderu z testami. Poprawione w `e51ddc8`.
 - Te same organizacje pojawiały się dwa razy (krótka i pełna nazwa), a kwot było 56, razem z kapitałem zakładowym. Organizacje poprawiłem regułą w prompcie i filtrem w Workerze (`7fbc09d`). Kwot jest mniej, ale model Lite dalej wrzuca cały cennik, a czasem też kapitał zakładowy.
 - Model Lite robi literówki, np. "31 marsz 2028". To koszt szybkiego modelu (wynik w ok. 10 s), model można zmienić jedną zmienną.
+- Model dopisywał dzień 1 do dat, które w dokumencie mają tylko miesiąc ("wrzesień 2025" zamieniał na 2025-09-01). Reguła w prompcie nie pomogła, więc dodałem w Workerze sprawdzenie, które zostawia tylko daty zapisane w tekście.
 - Review na koniec znalazło jeszcze: kod nie przechodził Prettiera, Worker nie miał ESLinta ani testów w CI, upuszczenie PDF-a obok strefy uploadu otwierało plik w przeglądarce, a w repo brakowało zrzutu ekranu z README. Wszystko poprawione przed oddaniem.
 
 ## Decyzje

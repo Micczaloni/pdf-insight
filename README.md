@@ -64,6 +64,7 @@ npm test
 - Nie ma OCR. Strony zeskanowane są pomijane, a aplikacja pokazuje, których stron to dotyczy.
 - Na stronach w dwóch kolumnach tekst może się przeplatać, bo sortuję go po pozycji bez wykrywania kolumn. W testowej umowie dotyczy to strony 6, na której nie ma kwot ani dat.
 - flash-lite jest szybki (testowa umowa ok. 10 s), ale zdarzają mu się literówki i wrzuca do kwot za dużo, np. cały cennik. Reguły w prompcie pomagają, ale nie gwarantują wyniku. Model zmienia się jedną zmienną.
+- Daty, których nie ma w tekście z konkretnym dniem, Worker usuwa z wyniku. Daty zapisane w nietypowym formacie mogą przez to wypaść.
 - Tekst dłuższy niż 200 000 znaków jest odrzucany, nie ma dzielenia na części (F-08).
 - Nie ma historii analiz (F-09).
 - Darmowe limity Gemini są wspólne dla wszystkich odwiedzających demo, więc przy większym ruchu może pojawić się komunikat o limicie.
