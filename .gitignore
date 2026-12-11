@@ -13,3 +13,6 @@ dist/
 # lokalne preferencje Claude Code
 CLAUDE.local.md
 .claude/settings.local.json
+
+# artefakty Playwright MCP
+.playwright-mcp/
